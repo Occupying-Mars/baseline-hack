@@ -9,17 +9,6 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const clientId = process.env.GITHUB_CLIENT_ID;
-    const clientSecret = process.env.GITHUB_CLIENT_SECRET;
-    if (!clientId || !clientSecret) {
-      return NextResponse.json(
-        { error: 'Server misconfiguration: GITHUB_CLIENT_ID/GITHUB_CLIENT_SECRET missing' },
-        { status: 500 }
-      );
-    }
-    // Use the exact same redirect URI as used during authorization to prevent "incorrect or expired code" errors due to mismatch
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const redirectUri = `${appUrl}/api/auth/callback/github`;
     // Exchange code for access token
     const tokenResponse = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
@@ -28,30 +17,16 @@ export async function GET(request: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        client_id: clientId,
-        client_secret: clientSecret,
+        client_id: process.env.GITHUB_CLIENT_ID,
+        client_secret: process.env.GITHUB_CLIENT_SECRET,
         code,
-        redirect_uri: redirectUri,
       }),
     });
 
-    if (!tokenResponse.ok) {
-      const text = await tokenResponse.text();
-      return NextResponse.json({ error: `Token exchange failed: ${text}` }, { status: 400 });
-    }
-
     const tokenData = await tokenResponse.json();
 
-    if (tokenData.error || !tokenData.access_token) {
-      const hint = tokenData.error_description || 'No access token returned';
-      return NextResponse.json({ 
-        error: hint,
-        tips: [
-          'Ensure NEXT_PUBLIC_GITHUB_CLIENT_ID matches GITHUB_CLIENT_ID (same OAuth app).',
-          `Ensure OAuth app callback URL is exactly ${redirectUri}.`,
-          'Do not refresh the callback URL; the code is single-use.',
-        ]
-      }, { status: 400 });
+    if (tokenData.error) {
+      return NextResponse.json({ error: tokenData.error_description }, { status: 400 });
     }
 
     // Get user info from GitHub

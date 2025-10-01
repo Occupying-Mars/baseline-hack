@@ -2,22 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { Octokit } from "@octokit/rest";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
-import { GitHubApp } from "@/lib/github-app";
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function POST(request: NextRequest) {
   try {
+    const accessToken = request.headers.get("authorization")?.replace("Bearer ", "");
+    
+    if (!accessToken) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
-    const { repositoryId, fullName, webhookId, installationId } = body;
+    const { repositoryId, fullName, webhookId } = body;
 
     if (!repositoryId || !fullName) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const app = new GitHubApp();
-    const token = await app.createInstallationAccessToken(installationId);
-    const octokit = new Octokit({ auth: token });
+    const octokit = new Octokit({ auth: accessToken });
     const [owner, repo] = fullName.split("/");
 
     // Delete webhook if it exists

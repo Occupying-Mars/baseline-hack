@@ -78,34 +78,9 @@ export default function HomePage() {
           Monitor your repositories for dependency updates and receive AI-powered migration PRs with context-aware code changes.
         </p>
 
-        <a 
+        <a
           href="/auth/login"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: '#ffffff',
-            color: '#000000',
-            padding: '14px 32px',
-            borderRadius: '10px',
-            fontSize: '15px',
-            fontWeight: '600',
-            textDecoration: 'none',
-            transition: 'all 0.2s ease',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: '0 4px 12px rgba(255, 255, 255, 0.1)'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#f5f5f5';
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 255, 255, 0.15)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#ffffff';
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 4px 12px rgba(255, 255, 255, 0.1)';
-          }}
+          className="inline-flex items-center gap-2 bg-white text-black py-[14px] px-8 rounded-[10px] text-[15px] font-semibold no-underline transition-all duration-200 cursor-pointer shadow-[0_4px_12px_rgba(255,255,255,0.1)] hover:bg-zinc-100 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(255,255,255,0.15)]"
         >
           Get Started
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

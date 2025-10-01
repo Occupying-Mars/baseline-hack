@@ -4,42 +4,36 @@ import { Octokit } from "@octokit/rest";
 export async function GET(request: NextRequest) {
   try {
     const accessToken = request.headers.get("authorization")?.replace("Bearer ", "");
+    
     if (!accessToken) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userOctokit = new Octokit({ auth: accessToken });
-    // Get the user's installations
-    const { data: installsData } = await userOctokit.request(
-      "GET /user/installations",
-      { per_page: 100 }
-    );
+    const octokit = new Octokit({ auth: accessToken });
 
-    const allRepos: any[] = [];
-    for (const inst of installsData.installations) {
-      // For each installation, list accessible repos for the user
-      const { data: reposData } = await userOctokit.request(
-        "GET /user/installations/{installation_id}/repositories",
-        { installation_id: inst.id, per_page: 100 }
-      );
-      for (const repo of reposData.repositories) {
-        allRepos.push({
-          id: repo.id,
-          fullName: repo.full_name,
-          name: repo.name,
-          owner: repo.owner.login,
-          description: repo.description,
-          language: repo.language,
-          defaultBranch: repo.default_branch,
-          updatedAt: repo.updated_at,
-          stargazersCount: repo.stargazers_count,
-          private: repo.private,
-          installationId: inst.id,
-        });
-      }
-    }
+    // Fetch user's repositories (just the list, no file checking)
+    const { data: repos } = await octokit.repos.listForAuthenticatedUser({
+      sort: "updated",
+      per_page: 100,
+      affiliation: "owner,collaborator",
+    });
 
-    return NextResponse.json({ repositories: allRepos });
+    // Return repository metadata without checking for files
+    // We'll check for package files only when user selects and connects repos
+    const reposWithMetadata = repos.map((repo) => ({
+      id: repo.id,
+      fullName: repo.full_name,
+      name: repo.name,
+      owner: repo.owner.login,
+      description: repo.description,
+      language: repo.language,
+      defaultBranch: repo.default_branch,
+      updatedAt: repo.updated_at,
+      stargazersCount: repo.stargazers_count,
+      private: repo.private,
+    }));
+
+    return NextResponse.json({ repositories: reposWithMetadata });
   } catch (error: any) {
     console.error("Error fetching repositories:", error);
     return NextResponse.json(

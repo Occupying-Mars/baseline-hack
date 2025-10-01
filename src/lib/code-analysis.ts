@@ -221,7 +221,7 @@ Analyze if this file is affected and suggest fixes.`
       }
     }
 
-    return [...new Set(imports)]; // Remove duplicates
+    return Array.from(new Set(imports)); // Remove duplicates
   }
 
   private calculateConfidenceScore(affectedFiles: AffectedFile[], breakingChanges: BreakingChange[]): number {

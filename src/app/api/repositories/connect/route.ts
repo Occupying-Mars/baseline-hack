@@ -3,22 +3,25 @@ import { Octokit } from "@octokit/rest";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import crypto from "crypto";
-import { GitHubApp } from "@/lib/github-app";
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function POST(request: NextRequest) {
   try {
+    const accessToken = request.headers.get("authorization")?.replace("Bearer ", "");
+    
+    if (!accessToken) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
-    const { repositoryId, userId, fullName, defaultBranch, installationId } = body;
+    const { repositoryId, userId, fullName, defaultBranch } = body;
 
     if (!repositoryId || !userId || !fullName || !defaultBranch) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const app = new GitHubApp();
-    const token = await app.createInstallationAccessToken(installationId);
-    const octokit = new Octokit({ auth: token });
+    const octokit = new Octokit({ auth: accessToken });
     const [owner, repo] = fullName.split("/");
 
     // Detect package manager for this specific repo

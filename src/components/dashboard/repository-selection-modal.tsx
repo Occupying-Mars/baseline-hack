@@ -14,7 +14,6 @@ interface Repository {
   defaultBranch: string;
   stargazersCount: number;
   private: boolean;
-  installationId?: number;
 }
 
 interface RepositorySelectionModalProps {
@@ -101,7 +100,6 @@ export function RepositorySelectionModal({
               userId,
               fullName: repo.fullName,
               defaultBranch: repo.defaultBranch,
-              installationId: repo.installationId,
             }),
           });
 
@@ -322,28 +320,8 @@ export function RepositorySelectionModal({
               <Github size={48} style={{ margin: '0 auto 16px', opacity: 0.3, color: '#52525b' }} />
               <p style={{ margin: 0, fontSize: '15px', color: '#e4e4e7' }}>No repositories found</p>
               <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#71717a' }}>
-                {searchTerm ? "Try a different search term" : "Install the GitHub App to grant access to repositories"}
+                {searchTerm ? "Try a different search term" : "No repositories available"}
               </p>
-              {!searchTerm && (
-                <a
-                  href={process.env.NEXT_PUBLIC_GITHUB_APP_INSTALL_URL || "https://github.com/apps/depsync/installations/new"}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    display: 'inline-block',
-                    marginTop: '16px',
-                    padding: '10px 16px',
-                    backgroundColor: '#ffffff',
-                    color: '#000000',
-                    borderRadius: '10px',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    textDecoration: 'none'
-                  }}
-                >
-                  Install GitHub App
-                </a>
-              )}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

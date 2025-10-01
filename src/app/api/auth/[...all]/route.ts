@@ -1,6 +1,9 @@
-import { auth } from "@/lib/auth";
-import { toNextJsHandler } from "better-auth/next-js";
+import type { NextRequest } from "next/server";
 
-const handler = toNextJsHandler(auth);
+export async function GET(_request: NextRequest) {
+  return new Response("Not Implemented", { status: 404 });
+}
 
-export { handler as GET, handler as POST };
+export async function POST(_request: NextRequest) {
+  return new Response("Not Implemented", { status: 404 });
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../convex/_generated/api";
@@ -12,7 +12,7 @@ import { MigrationHistory } from "@/components/dashboard/migration-history";
 import { RepositorySelectionModal } from "@/components/dashboard/repository-selection-modal";
 import { EmptyState } from "@/components/dashboard/empty-state";
 
-export default function DashboardPage() {
+function DashboardContent() {
   const [user, setUser] = useState<any>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [showRepoModal, setShowRepoModal] = useState(false);
@@ -33,7 +33,6 @@ export default function DashboardPage() {
           setUser(sessionData.user);
           localStorage.setItem("user", JSON.stringify(sessionData.user));
 
-          // Create or get user in Convex
           const convexUserId = await convex.mutation(api.users.create, {
             githubId: sessionData.user.id,
             githubUsername: sessionData.user.githubUsername,
@@ -162,5 +161,13 @@ export default function DashboardPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>}>
+      <DashboardContent />
+    </Suspense>
   );
 }

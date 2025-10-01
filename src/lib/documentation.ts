@@ -41,7 +41,7 @@ export interface Deprecation {
 export class DocumentationEngine {
   async findDocumentationUrls(packageName: string, oldVersion: string, newVersion: string): Promise<string[]> {
     const response = await openai.chat.completions.create({
-      model:"", // Using faster, cheaper model
+      model:"gpt-5-nano", // Using faster, cheaper model
       messages: [{
         role: "system",
         content: "You are a documentation URL expert. Given a package name and versions, return likely documentation URLs."
