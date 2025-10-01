@@ -5,19 +5,9 @@ export const auth = {
       if (provider === 'github') {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
         const redirectUri = `${appUrl}/api/auth/callback/github`;
-        // Request minimal scopes for identity only; repo access is via GitHub App installation tokens
-        const scopes = 'read:user,user:email';
-        const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || process.env.NEXT_PUBLIC_GITHUB_APP_ID;
-        if (!clientId) {
-          console.error('Missing NEXT_PUBLIC_GITHUB_CLIENT_ID');
-          return;
-        }
-        // Guard against using numeric App ID instead of Client ID (Client ID usually starts with 'Iv')
-        if (/^\d+$/.test(clientId)) {
-          alert('Invalid GitHub Client ID configured. Use the GitHub App Client ID (starts with Iv...), not the numeric App ID.');
-          return;
-        }
-        const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}`;
+        // Request scopes: repo (for code access), read:user (for user info), write:repo_hook (for webhooks)
+        const scopes = 'repo,read:user,write:repo_hook';
+        const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}`;
         window.location.href = githubAuthUrl;
       }
     }
