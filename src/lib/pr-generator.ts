@@ -258,7 +258,7 @@ Include:
 5. Rollback instructions
 6. Links to relevant documentation
 
-Use markdown formatting. Be concise but thorough.`
+Use markdown formatting. Be concise but thorough. make good changes ` 
       }, {
         role: "user",
         content: `Package: ${context.packageName}
