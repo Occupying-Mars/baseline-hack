@@ -7,7 +7,15 @@ export const auth = {
         const redirectUri = `${appUrl}/api/auth/callback/github`;
         // Request scopes: repo (for code access), read:user (for user info), write:repo_hook (for webhooks)
         const scopes = 'repo,read:user,write:repo_hook';
-        const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_GITHUB_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}`;
+        const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}`;
+        
+        console.log('GitHub auth URL:', {
+          clientId: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID ? 'present' : 'missing',
+          appUrl,
+          redirectUri,
+          fullUrl: githubAuthUrl
+        });
+        
         window.location.href = githubAuthUrl;
       }
     }

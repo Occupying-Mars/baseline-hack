@@ -4,6 +4,13 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
 
+  console.log('GitHub callback received:', {
+    code: code ? 'present' : 'missing',
+    clientId: process.env.GITHUB_CLIENT_ID ? 'present' : 'missing',
+    clientSecret: process.env.GITHUB_CLIENT_SECRET ? 'present' : 'missing',
+    url: request.url
+  });
+
   if (!code) {
     return NextResponse.json({ error: 'No code provided' }, { status: 400 });
   }
