@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings, Bell, Zap } from "lucide-react";
+import { LogOut, Settings, Bell, Search } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 
 interface User {
@@ -44,7 +44,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <Zap size={18} style={{ color: 'white' }} />
+              <Search size={18} style={{ color: 'white' }} />
             </div>
             <h1 style={{
               fontSize: '20px',
@@ -52,7 +52,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
               color: '#ffffff',
               letterSpacing: '-0.01em'
             }}>
-              DepSync
+              Baseline Checker
             </h1>
             <span style={{
               fontSize: '13px',
@@ -60,7 +60,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
               paddingLeft: '12px',
               borderLeft: '1px solid #27272a'
             }}>
-              Dependency Migration
+              Web Standards Detection
             </span>
           </div>
 

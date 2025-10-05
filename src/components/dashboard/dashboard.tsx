@@ -5,9 +5,9 @@ import { api } from "../../../convex/_generated/api";
 import { useSession } from "@/lib/auth-client";
 import { DashboardHeader } from "./dashboard-header";
 import { StatsCards } from "./stats-cards";
-import { MigrationTimeline } from "./migration-timeline";
+import { BaselineTimeline } from "./baseline-timeline";
 import { RepositoryGrid } from "./repository-grid";
-import { MigrationHistory } from "./migration-history";
+import { BaselineHistory } from "./baseline-history";
 
 export function Dashboard() {
   const { data: session } = useSession();
@@ -21,7 +21,7 @@ export function Dashboard() {
     user ? { userId: user.id as any } : "skip"
   );
 
-  const recentMigrations = useQuery(api.migrations.getByUser,
+  const recentScans = useQuery(api.migrations.getByUser,
     user ? { userId: user.id as any } : "skip"
   );
 
@@ -40,9 +40,9 @@ export function Dashboard() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-          {/* Migration Timeline */}
+          {/* Baseline Timeline */}
           <div className="lg:col-span-2">
-            <MigrationTimeline migrations={recentMigrations || []} />
+            <BaselineTimeline scans={recentScans || []} />
           </div>
 
           {/* Repository Grid */}
@@ -51,9 +51,9 @@ export function Dashboard() {
           </div>
         </div>
 
-        {/* Migration History */}
+        {/* Baseline History */}
         <div className="mt-8">
-          <MigrationHistory migrations={recentMigrations || []} />
+          <BaselineHistory scans={recentScans || []} />
         </div>
       </main>
     </div>

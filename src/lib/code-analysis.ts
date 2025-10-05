@@ -69,7 +69,7 @@ export class CodeAnalysisEngine {
         recursive: "true",
       });
 
-      const codeExtensions = [".js", ".ts", ".tsx", ".jsx", ".py", ".go", ".rs", ".java", ".cs", ".php"];
+      const codeExtensions = [".js", ".ts", ".tsx", ".jsx", ".py", ".go", ".rs", ".java", ".cs", ".php", ".html", ".css", ".vue", ".svelte"];
       
       const codeFiles = tree.tree
         ?.filter((item) => 

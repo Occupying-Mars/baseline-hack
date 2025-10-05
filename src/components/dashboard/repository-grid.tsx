@@ -2,7 +2,7 @@
 
 import { Github, Plus, Activity, AlertCircle, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { TestMigrationButton } from "./test-migration-button";
+import { TestScanButton } from "./test-scan-button";
 
 interface Repository {
   _id: string;
@@ -210,7 +210,7 @@ export function RepositoryGrid({ repositories, onAddRepository, accessToken, use
               </button>
 
               {accessToken && userId && (
-                <TestMigrationButton
+                <TestScanButton
                   repositoryId={repo._id}
                   fullName={repo.fullName}
                   accessToken={accessToken}

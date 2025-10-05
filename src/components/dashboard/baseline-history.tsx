@@ -1,32 +1,32 @@
-import { GitBranch, ExternalLink, Calendar, TrendingUp } from "lucide-react";
+import { Search, ExternalLink, Calendar, TrendingUp, Bug } from "lucide-react";
 
-interface Migration {
+interface Scan {
   _id: string;
-  packageName: string;
-  oldVersion: string;
-  newVersion: string;
+  repositoryName: string;
+  deprecatedFeaturesCount: number;
+  affectedFilesCount: number;
   status: string;
   createdAt: number;
   confidenceScore: number;
-  prUrl?: string;
-  affectedFilesCount: number;
-  breakingChangesCount: number;
+  issueUrl?: string;
 }
 
-interface MigrationHistoryProps {
-  migrations: Migration[];
+interface BaselineHistoryProps {
+  scans: Scan[];
 }
 
-export function MigrationHistory({ migrations }: MigrationHistoryProps) {
+export function BaselineHistory({ scans }: BaselineHistoryProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "merged":
+      case "completed":
         return "bg-green-100 text-green-800 border-green-200";
-      case "open":
+      case "scanning":
       case "analyzing":
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
       case "failed":
         return "bg-red-100 text-red-800 border-red-200";
+      case "issues_found":
+        return "bg-orange-100 text-orange-800 border-orange-200";
       default:
         return "bg-gray-100 text-gray-800 border-gray-200";
     }
@@ -51,7 +51,7 @@ export function MigrationHistory({ migrations }: MigrationHistoryProps) {
   return (
     <div className="bg-card border rounded-lg p-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold">Migration History</h2>
+        <h2 className="text-lg font-semibold">Baseline Scan History</h2>
         <TrendingUp className="h-5 w-5 text-muted-foreground" />
       </div>
 
@@ -60,10 +60,10 @@ export function MigrationHistory({ migrations }: MigrationHistoryProps) {
           <thead>
             <tr className="border-b">
               <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                Package
+                Repository
               </th>
               <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                Version
+                Issues Found
               </th>
               <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
                 Status
@@ -83,54 +83,54 @@ export function MigrationHistory({ migrations }: MigrationHistoryProps) {
             </tr>
           </thead>
           <tbody>
-            {migrations.map((migration) => (
-              <tr key={migration._id} className="border-b hover:bg-muted/50">
+            {scans.map((scan) => (
+              <tr key={scan._id} className="border-b hover:bg-muted/50">
                 <td className="py-3 px-4">
                   <div className="flex items-center space-x-2">
-                    <GitBranch className="h-4 w-4 text-muted-foreground" />
+                    <Search className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm font-medium">
-                      {migration.packageName}
+                      {scan.repositoryName}
                     </span>
                   </div>
                 </td>
                 <td className="py-3 px-4">
                   <span className="text-sm text-muted-foreground">
-                    {migration.oldVersion} → {migration.newVersion}
+                    {scan.deprecatedFeaturesCount} features
                   </span>
                 </td>
                 <td className="py-3 px-4">
-                  <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(migration.status)}`}>
-                    {migration.status}
+                  <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(scan.status)}`}>
+                    {scan.status}
                   </span>
                 </td>
                 <td className="py-3 px-4">
-                  <span className={`text-sm font-medium ${getConfidenceColor(migration.confidenceScore)}`}>
-                    {migration.confidenceScore}%
+                  <span className={`text-sm font-medium ${getConfidenceColor(scan.confidenceScore)}`}>
+                    {scan.confidenceScore}%
                   </span>
                 </td>
                 <td className="py-3 px-4">
                   <div className="text-sm text-muted-foreground">
-                    <div>{migration.affectedFilesCount} files</div>
-                    <div>{migration.breakingChangesCount} changes</div>
+                    <div>{scan.affectedFilesCount} files</div>
+                    <div>{scan.deprecatedFeaturesCount} issues</div>
                   </div>
                 </td>
                 <td className="py-3 px-4">
                   <div className="flex items-center space-x-1 text-sm text-muted-foreground">
                     <Calendar className="h-3 w-3" />
-                    <span>{formatDate(migration.createdAt)}</span>
+                    <span>{formatDate(scan.createdAt)}</span>
                   </div>
                 </td>
                 <td className="py-3 px-4">
                   <div className="flex items-center space-x-2">
-                    {migration.prUrl && (
+                    {scan.issueUrl && (
                       <a
-                        href={migration.prUrl}
+                        href={scan.issueUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1 text-muted-foreground hover:text-foreground"
-                        title="View PR"
+                        title="View Issue"
                       >
-                        <ExternalLink className="h-4 w-4" />
+                        <Bug className="h-4 w-4" />
                       </a>
                     )}
                   </div>
@@ -140,11 +140,11 @@ export function MigrationHistory({ migrations }: MigrationHistoryProps) {
           </tbody>
         </table>
 
-        {migrations.length === 0 && (
+        {scans.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
-            <GitBranch className="h-16 w-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium mb-2">No migrations yet</p>
-            <p className="text-sm">Your migration history will appear here</p>
+            <Search className="h-16 w-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg font-medium mb-2">No scans yet</p>
+            <p className="text-sm">Your baseline scan history will appear here</p>
           </div>
         )}
       </div>

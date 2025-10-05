@@ -6,9 +6,9 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../convex/_generated/api";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { StatsCards } from "@/components/dashboard/stats-cards";
-import { MigrationTimeline } from "@/components/dashboard/migration-timeline";
+import { BaselineTimeline } from "@/components/dashboard/baseline-timeline";
 import { RepositoryGrid } from "@/components/dashboard/repository-grid";
-import { MigrationHistory } from "@/components/dashboard/migration-history";
+import { BaselineHistory } from "@/components/dashboard/baseline-history";
 import { RepositorySelectionModal } from "@/components/dashboard/repository-selection-modal";
 import { EmptyState } from "@/components/dashboard/empty-state";
 
@@ -18,7 +18,7 @@ function DashboardContent() {
   const [showRepoModal, setShowRepoModal] = useState(false);
   const [repositories, setRepositories] = useState<any[]>([]);
   const [dashboardStats, setDashboardStats] = useState<any>(null);
-  const [recentMigrations, setRecentMigrations] = useState<any[]>([]);
+  const [recentScans, setRecentScans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
 
@@ -74,7 +74,7 @@ function DashboardContent() {
       if (!userId) return;
 
       try {
-        const [repos, stats, migrations] = await Promise.all([
+        const [repos, stats, scans] = await Promise.all([
           convex.query(api.repositories.getByUser, { userId: userId as any }),
           convex.query(api.migrations.getDashboardStats, { userId: userId as any }),
           convex.query(api.migrations.getByUser, { userId: userId as any }),
@@ -82,7 +82,7 @@ function DashboardContent() {
 
         setRepositories(repos || []);
         setDashboardStats(stats);
-        setRecentMigrations(migrations || []);
+        setRecentScans(scans || []);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -128,7 +128,7 @@ function DashboardContent() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
               <div className="lg:col-span-2">
-                <MigrationTimeline migrations={recentMigrations || []} />
+                <BaselineTimeline scans={recentScans || []} />
               </div>
 
               <div className="lg:col-span-1">
@@ -142,7 +142,7 @@ function DashboardContent() {
             </div>
 
             <div className="mt-8">
-              <MigrationHistory migrations={recentMigrations || []} />
+              <BaselineHistory scans={recentScans || []} />
             </div>
           </>
         )}

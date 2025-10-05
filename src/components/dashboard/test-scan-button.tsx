@@ -1,36 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Rocket, Loader2 } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
 
-interface TestMigrationButtonProps {
+interface TestScanButtonProps {
   repositoryId: string;
   fullName: string;
   accessToken: string;
   userId: string;
 }
 
-export function TestMigrationButton({ 
+export function TestScanButton({ 
   repositoryId, 
   fullName, 
   accessToken,
   userId 
-}: TestMigrationButtonProps) {
+}: TestScanButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [packageName, setPackageName] = useState("next");
-  const [oldVersion, setOldVersion] = useState("13.0.0");
-  const [newVersion, setNewVersion] = useState("14.0.0");
 
-  const handleTriggerMigration = async () => {
-    if (!packageName || !oldVersion || !newVersion) {
-      alert("Please fill all fields");
-      return;
-    }
-
+  const handleTriggerScan = async () => {
     setLoading(true);
     try {
-      const response = await fetch("/api/migrations/trigger", {
+      const response = await fetch("/api/repositories/scan", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -38,25 +30,28 @@ export function TestMigrationButton({
         },
         body: JSON.stringify({
           repositoryId,
-          userId,
           fullName,
-          packageName,
-          oldVersion,
-          newVersion,
         }),
       });
 
       const result = await response.json();
 
       if (response.ok) {
-        alert(`✅ Success!\n\nPR Created: ${result.prUrl}\n\nStats:\n- Breaking Changes: ${result.stats.breakingChanges}\n- Affected Files: ${result.stats.affectedFiles}\n- Confidence: ${result.stats.confidenceScore}%`);
-        window.open(result.prUrl, '_blank');
+        if (result.hasDeprecatedFeatures) {
+          alert(`✅ Scan Complete!\n\nFound ${result.deprecatedFeaturesCount} deprecated features in ${result.affectedFilesCount} files.\n\nConfidence: ${result.confidenceScore}%\n\nIssue created: ${result.issueUrl ? 'Yes' : 'No'}`);
+          if (result.issueUrl) {
+            window.open(result.issueUrl, '_blank');
+          }
+        } else {
+          alert(`✅ Scan Complete!\n\nNo deprecated web features detected.\nRepository is using modern web standards.`);
+        }
         setIsOpen(false);
+        window.location.reload(); // Refresh to show updated data
       } else {
-        alert(`❌ Failed: ${result.error}`);
+        alert(`❌ Scan Failed: ${result.error}`);
       }
     } catch (error: any) {
-      console.error("Migration error:", error);
+      console.error("Scan error:", error);
       alert(`❌ Error: ${error.message}`);
     } finally {
       setLoading(false);
@@ -90,8 +85,8 @@ export function TestMigrationButton({
           e.currentTarget.style.borderColor = '#8b5cf6';
         }}
       >
-        <Rocket size={14} />
-        <span>Test Migration</span>
+        <Search size={14} />
+        <span>Test Scan</span>
       </button>
     );
   }
@@ -113,76 +108,22 @@ export function TestMigrationButton({
       }}
     >
       <h3 style={{ fontSize: '16px', fontWeight: '600', color: '#ffffff', marginBottom: '16px' }}>
-        Test Migration
+        Test Baseline Scan
       </h3>
       
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div>
-          <label style={{ fontSize: '12px', color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>
-            Package Name
-          </label>
-          <input
-            type="text"
-            value={packageName}
-            onChange={(e) => setPackageName(e.target.value)}
-            placeholder="e.g., next"
-            style={{
-              width: '100%',
-              padding: '8px 12px',
-              border: '1px solid #27272a',
-              borderRadius: '8px',
-              backgroundColor: '#18181b',
-              color: '#ffffff',
-              fontSize: '13px',
-              outline: 'none'
-            }}
-          />
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-          <div>
-            <label style={{ fontSize: '12px', color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>
-              Old Version
-            </label>
-            <input
-              type="text"
-              value={oldVersion}
-              onChange={(e) => setOldVersion(e.target.value)}
-              placeholder="13.0.0"
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
-                backgroundColor: '#18181b',
-                color: '#ffffff',
-                fontSize: '13px',
-                outline: 'none'
-              }}
-            />
-          </div>
-
-          <div>
-            <label style={{ fontSize: '12px', color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>
-              New Version
-            </label>
-            <input
-              type="text"
-              value={newVersion}
-              onChange={(e) => setNewVersion(e.target.value)}
-              placeholder="14.0.0"
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
-                backgroundColor: '#18181b',
-                color: '#ffffff',
-                fontSize: '13px',
-                outline: 'none'
-              }}
-            />
-          </div>
+        <div style={{ 
+          padding: '12px', 
+          backgroundColor: '#18181b', 
+          borderRadius: '8px', 
+          border: '1px solid #27272a' 
+        }}>
+          <p style={{ fontSize: '13px', color: '#a1a1aa', marginBottom: '8px' }}>
+            This will scan the repository for deprecated web features using Google's Baseline tooling.
+          </p>
+          <p style={{ fontSize: '12px', color: '#71717a' }}>
+            Repository: <strong style={{ color: '#ffffff' }}>{fullName}</strong>
+          </p>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
@@ -205,7 +146,7 @@ export function TestMigrationButton({
             Cancel
           </button>
           <button
-            onClick={handleTriggerMigration}
+            onClick={handleTriggerScan}
             disabled={loading}
             style={{
               flex: 1,
@@ -226,12 +167,12 @@ export function TestMigrationButton({
             {loading ? (
               <>
                 <Loader2 size={14} className="animate-spin" />
-                <span>Creating PR...</span>
+                <span>Scanning...</span>
               </>
             ) : (
               <>
-                <Rocket size={14} />
-                <span>Generate PR</span>
+                <Search size={14} />
+                <span>Start Scan</span>
               </>
             )}
           </button>

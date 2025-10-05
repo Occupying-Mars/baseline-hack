@@ -1,15 +1,15 @@
-# DepSync - Automated Dependency Migration Assistant
+# Baseline Hack - Automated Deprecated Web Features Detection
 
-DepSync monitors your repositories for dependency updates and automatically generates migration PRs with context-aware code changes, migration guides, and rollback instructions.
+Baseline Hack monitors your repositories for deprecated web features using Google's Baseline tooling and automatically creates comprehensive GitHub issues with detailed analysis, modern alternatives, and actionable recommendations.
 
 ## Features
 
-- 🔍 **Automatic Detection**: Monitors repositories for dependency changes via GitHub webhooks
-- 📚 **Documentation Intelligence**: Scrapes and analyzes official documentation for breaking changes
-- 🤖 **AI-Powered Analysis**: Uses OpenAI to analyze code and suggest migration fixes
-- 🚀 **Automated PRs**: Generates comprehensive pull requests with detailed migration guides
-- 📧 **Smart Notifications**: Email alerts for migration status updates
-- 📊 **Real-time Dashboard**: Live updates on migration progress and repository health
+- 🔍 **Automatic Detection**: Scans repositories for deprecated web features using Baseline data
+- 📚 **Baseline Integration**: Leverages Google's Baseline tooling for accurate feature detection
+- 🤖 **Smart Analysis**: Identifies deprecated patterns and suggests modern alternatives
+- 🚀 **Automated Issues**: Creates comprehensive GitHub issues with detailed remediation guides
+- 📧 **Smart Notifications**: Email alerts for scan results and issue creation
+- 📊 **Real-time Dashboard**: Live updates on scan progress and repository health
 - 🔐 **Secure Authentication**: GitHub OAuth integration with minimal permissions
 
 ## Tech Stack
@@ -17,7 +17,8 @@ DepSync monitors your repositories for dependency updates and automatically gene
 - **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
 - **Backend**: Convex (real-time database and functions)
 - **Authentication**: BetterAuth with GitHub OAuth
-- **AI**: OpenAI GPT-4 for code analysis and documentation processing
+- **Baseline Detection**: Custom Baseline detector with web-features package integration
+- **Issue Management**: Automated GitHub issue creation and management
 - **Email**: Resend for notifications
 - **Package Manager**: pnpm for fast, efficient dependency management
 
@@ -106,49 +107,43 @@ DepSync monitors your repositories for dependency updates and automatically gene
 - Configure package managers (npm, pnpm, yarn, pip, go)
 - Set up webhooks automatically
 
-### 3. Migration Process
-- DepSync detects dependency changes via webhooks
-- Analyzes documentation for breaking changes
-- Scans your codebase for affected files
-- Generates migration PRs with detailed guides
-- Sends email notifications at each step
+### 3. Baseline Scan Process
+- Baseline Hack scans repositories for deprecated web features
+- Uses Google's Baseline data for accurate detection
+- Analyzes code patterns and identifies issues
+- Creates comprehensive GitHub issues with remediation guides
+- Sends email notifications for scan results
 
 ### 4. Dashboard
-- View migration history and statistics
-- Monitor repository health
-- Track confidence scores and success rates
-- Access detailed migration reports
+- View scan history and statistics
+- Monitor repository health and modern web standards compliance
+- Track confidence scores and issue resolution rates
+- Access detailed scan reports and feature analysis
 
 ## API Reference
 
 ### Core Components
 
-#### DocumentationEngine
+#### BaselineDetector
 ```typescript
-const engine = new DocumentationEngine();
-const urls = await engine.findDocumentationUrls("next", "13.0.0", "14.0.0");
-const docs = await engine.scrapeDocumentation(urls[0]);
-const changes = await engine.extractBreakingChanges("next", "13.0.0", "14.0.0", docs);
+const detector = new BaselineDetector(githubToken);
+const scanResult = await detector.scanRepository("owner", "repo", {
+  fileExtensions: ['.js', '.ts', '.jsx', '.tsx'],
+  excludePatterns: ['node_modules', '.git']
+});
+```
+
+#### IssueGenerator
+```typescript
+const generator = new IssueGenerator(githubToken);
+const issue = await generator.createDeprecatedFeaturesIssue(scanResult);
 ```
 
 #### CodeAnalysisEngine
 ```typescript
 const analyzer = new CodeAnalysisEngine(githubToken);
 const files = await analyzer.fetchRepositoryFiles("owner", "repo");
-const affected = await analyzer.analyzeRepository("owner", "repo", breakingChanges);
-```
-
-#### PRGenerator
-```typescript
-const generator = new PRGenerator(githubToken);
-const pr = await generator.createMigrationPR("owner", "repo", {
-  packageName: "next",
-  oldVersion: "13.0.0",
-  newVersion: "14.0.0",
-  breakingChanges,
-  affectedFiles,
-  confidenceScore: 85
-});
+const affected = await analyzer.analyzeRepository("owner", "repo", deprecatedFeatures);
 ```
 
 ## Database Schema
@@ -157,17 +152,17 @@ The application uses Convex with the following main tables:
 
 - **users**: User accounts and GitHub integration
 - **repositories**: Monitored repositories and webhook configuration
-- **migrations**: Migration jobs and their status
-- **breakingChanges**: Detected breaking changes and fixes
-- **documentation**: Scraped documentation and analysis
+- **scans**: Baseline scan jobs and their results
+- **deprecatedFeatures**: Detected deprecated features and remediation
+- **issues**: Created GitHub issues and their status
 - **notifications**: User notifications and alerts
 
 ## Webhook Configuration
 
-DepSync listens for the following GitHub webhook events:
+Baseline Hack listens for the following GitHub webhook events:
 
-- **push**: Detects dependency file changes
-- **pull_request**: Tracks migration PR status
+- **push**: Detects code changes that may introduce deprecated features
+- **issues**: Tracks issue status and resolution
 
 Configure webhook URL: `https://yourdomain.com/api/webhooks/github`
 

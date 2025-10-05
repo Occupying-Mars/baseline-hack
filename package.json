@@ -1,7 +1,7 @@
 {
-  "name": "depsync",
+  "name": "baseline-hack",
   "version": "1.0.0",
-  "description": "Automated Dependency Migration Assistant",
+  "description": "Automated Deprecated Web Features Detection using Google Baseline Tooling",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,11 +12,12 @@
     "convex:deploy": "convex deploy"
   },
   "keywords": [
-    "dependency",
-    "migration",
+    "baseline",
+    "web-features",
+    "deprecated",
     "automation",
     "github",
-    "pr"
+    "issues"
   ],
   "author": "",
   "license": "MIT",
@@ -51,6 +52,7 @@
     "sqlite3": "^5.1.7",
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.13",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "browserslist": "^4.24.0"
   }
 }
